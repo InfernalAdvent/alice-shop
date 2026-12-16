@@ -11,21 +11,36 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
 model User {
-  id       Int    @id @default(autoincrement())
-  username String @unique
-  password String
+  id           Int    @id @default(autoincrement())
+  username     String @unique
+  passwordHash String
 
   @@map("user")
 }
 
-model Category{
-  id        Int   @id @default(autoincrement())
-  name      String
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String @unique
 
   products  Product[]
+  portfolio Portfolio[]
 
   @@map("category")
+}
+
+model Portfolio {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  image       String
+  createdAt   DateTime @default(now())
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  @@map("portfolio")
 }
 
 model Product {
@@ -35,15 +50,15 @@ model Product {
   technique   String
   width       Decimal?
   height      Decimal?
-  price       Decimal
+  price       Decimal  @db.Decimal(10, 2)
   stock       Int
   image       String
   createdAt   DateTime @default(now())
 
-  categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
 
-  orderItems  OrderItem[]
+  orderItems OrderItem[]
 
   @@map("product")
 }
@@ -56,27 +71,26 @@ model Order {
   city          String
   postalCode    String
   country       String
-  total         Decimal
+  total         Decimal     @db.Decimal(10, 2)
   status        OrderStatus @default(PENDING)
   createdAt     DateTime    @default(now())
 
-  items         OrderItem[]
+  items OrderItem[]
 
   @@map("order")
 }
 
 model OrderItem {
-  id          Int       @id @default(autoincrement())
-  orderId     Int
-  productId   Int
-  quantity    Int
-  price       Decimal
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
 
-  order       Order     @relation(fields: [orderId], references: [id])
-  product     Product   @relation(fields: [productId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
 
   @@map("order_item")
-
 }
 
 enum OrderStatus {
@@ -86,6 +100,5 @@ enum OrderStatus {
   COMPLETED
   CANCELLED
 
-   @@map("order_status")
+  @@map("order_status")
 }
-
